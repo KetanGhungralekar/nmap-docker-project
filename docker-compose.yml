@@ -1,0 +1,56 @@
+services:
+  attacker:
+    build: ./attacker
+    container_name: attacker
+    tty: true
+    stdin_open: true
+    networks:
+      labnet:
+        ipv4_address: 172.28.0.10
+    volumes:
+      - ./reports:/reports
+      - ./scripts:/scripts
+    command: ["sleep", "infinity"]
+
+  web:
+    image: httpd:2.4
+    container_name: web
+    networks:
+      labnet:
+        ipv4_address: 172.28.0.2
+    ports:
+      - "8081:80" # map host:container for optional browser demo
+    volumes:
+      - ./webcontent:/usr/local/apache2/htdocs/
+
+  db:
+    image: mariadb:10.6
+    container_name: db
+    environment:
+      MYSQL_ROOT_PASSWORD: root # intentionally weak for demo
+      MYSQL_DATABASE: demo
+      MYSQL_USER: demo
+      MYSQL_PASSWORD: demo
+    networks:
+      labnet:
+        ipv4_address: 172.28.0.3
+    ports:
+      - "3307:3306" # host port mapped for optional host access
+
+  ftp:
+    image: delfer/alpine-ftp-server
+    container_name: ftp
+    environment:
+      USERS: demo|demo
+    networks:
+      labnet:
+        ipv4_address: 172.28.0.4
+    ports:
+      - "2121:21"
+
+networks:
+  labnet:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
