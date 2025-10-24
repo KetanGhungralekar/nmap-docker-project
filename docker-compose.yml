@@ -1,7 +1,7 @@
 services:
   attacker:
     build: ./attacker
-    container_name: attacker
+    container_name: scanner
     tty: true
     stdin_open: true
     networks:
@@ -14,7 +14,7 @@ services:
 
   web:
     image: httpd:2.4
-    container_name: web
+    container_name: web_server
     networks:
       labnet:
         ipv4_address: 172.28.0.2
@@ -25,7 +25,7 @@ services:
 
   db:
     image: mariadb:10.6
-    container_name: db
+    container_name: database
     environment:
       MYSQL_ROOT_PASSWORD: root # intentionally weak for demo
       MYSQL_DATABASE: demo
@@ -39,7 +39,7 @@ services:
 
   ftp:
     image: delfer/alpine-ftp-server
-    container_name: ftp
+    container_name: ftp_server
     environment:
       USERS: demo|demo
     networks:
